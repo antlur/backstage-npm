@@ -51,8 +51,8 @@ void defineConfig({ layouts: [pageLayout] });
 void defineConfig({ layouts: [{ name: "Legacy Inline", slug: "legacy-inline", schema: { fields: [] } }] });
 void defineConfig({ layouts: [{ name: "Extended Inline", slug: "extended-inline", schema: { fields: [] }, description: "Existing config metadata" }] });
 
-import { normalizeThemeRadius } from "@antlur/backstage";
-import type { ColorThemeToken, RadiusThemeToken, RadiusThemeTokenValue, ThemeTokensUpdate, WebsiteThemeTokens } from "@antlur/backstage";
+import { normalizeThemeFontStack, normalizeThemeRadius } from "@antlur/backstage";
+import type { ColorThemeToken, FontThemeToken, FontThemeTokenValue, RadiusThemeToken, RadiusThemeTokenValue, ThemeTokensUpdate, WebsiteThemeTokens } from "@antlur/backstage";
 const colorToken: ColorThemeToken = { label: "Action", type: "color", cssVariable: "--theme-color-action", default: "#294C3D" };
 const radiusToken: RadiusThemeToken = { label: "Button radius", type: "radius", cssVariable: "--theme-radius-button", default: "pill" };
 const radiusValue: RadiusThemeTokenValue | null = normalizeThemeRadius(" 12px ");
@@ -67,9 +67,13 @@ void source;
 void defineConfig({ designTokens: localDesign });
 // @ts-expect-error Design ownership is explicit, not an inferred or arbitrary source.
 void defineConfig({ designTokens: { source: "auto" } });
-// @ts-expect-error Theme tokens only support the deployed color and radius types.
-const fontToken: ColorThemeToken = { label: "Font", type: "font", cssVariable: "--theme-font-body", default: "#fff" };
-void fontToken;
+const fontToken: FontThemeToken = { label: "Body font", type: "font", cssVariable: "--theme-font-body", default: normalizeThemeFontStack("system-ui, sans-serif") ?? "sans-serif" };
+const fontValue: FontThemeTokenValue = "font:Editorial Sans";
+void defineConfig({ themeTokens: { "body-font": fontToken } });
+void client.website.updateWebsite("website-id", { theme_tokens: { values: { "body-font": fontValue } } });
+// @ts-expect-error A font role uses the font variable namespace.
+const invalidFont: FontThemeToken = { ...fontToken, cssVariable: "--theme-color-body" };
+void invalidFont;
 // @ts-expect-error Radius defaults are limited to pill or 0px through 32px.
 const invalidRadius: RadiusThemeToken = { label: "Button radius", type: "radius", cssVariable: "--theme-radius-button", default: "33px" };
 void invalidRadius;

@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { defineConfig, normalizeThemeRadius, resolveDesignTokenSource, validateThemeTokenDeclarations } from "../dist/index.js";
+import { defineConfig, normalizeThemeFontStack, normalizeThemeRadius, resolveDesignTokenSource, validateThemeTokenDeclarations } from "../dist/index.js";
 import { syncThemeTokens } from "../dist/cli/actions/sync-theme-tokens.js";
 
 const declarations = {
@@ -58,7 +58,7 @@ test("declarations match the API's normalization and reject unsupported token ty
   assert.equal(normalized.action.label, "Action");
   assert.equal(declarations.action.default, "#abc");
   for (const patch of [
-    { type: "font" }, { cssVariable: "--x;color:red" }, { cssVariable: "color" },
+    { type: "unknown" }, { cssVariable: "--x;color:red" }, { cssVariable: "color" },
     { default: "palette:primary" }, { default: "red" }, { label: "" }, { extra: true },
   ]) assert.throws(() => validateThemeTokenDeclarations({ action: { ...declarations.action, ...patch } }), /Theme token/);
   assert.throws(() => validateThemeTokenDeclarations({ "bad.key": declarations.action }), /invalid token key/);
@@ -97,14 +97,45 @@ test("radius declarations normalize canonical values and reject invalid defaults
   ]) assert.throws(() => validateThemeTokenDeclarations({ "button-radius": { ...radius, ...patch } }), /Theme token/);
 });
 
-test("sync accepts mixed color and radius declarations and preserves editor values", async () => {
+const font = {
+  label: " Body font ",
+  type: "font",
+  cssVariable: " --theme-font-body ",
+  default: ' "Source Sans 3" , system-ui, sans-serif ',
+};
+
+test("font declarations normalize safe stacks and reject raw CSS and mismatched variables", () => {
+  assert.deepEqual(validateThemeTokenDeclarations({ "body-font": font }), {
+    "body-font": {
+      label: "Body font",
+      type: "font",
+      cssVariable: "--theme-font-body",
+      default: '"Source Sans 3", system-ui, sans-serif',
+    },
+  });
+  assert.equal(normalizeThemeFontStack("'Noto Sans',  \u9ed1\u9ad4"), "'Noto Sans', \u9ed1\u9ad4");
+  for (const value of [
+    null, "", "initial", "inherit, serif", "var(--brand-font-body)", "serif;color:red",
+    "url(https://example.test/font)", "sans-serif,", '"Mismatched\'', "123 Font", "a".repeat(501),
+    "Font\nName", "Font\u2028", "Font\u00a0",
+  ]) assert.equal(normalizeThemeFontStack(value), null, String(value));
+  for (const patch of [
+    { default: "font:Body" }, { default: "serif; color: red" }, { cssVariable: "--theme-color-body" },
+    { cssVariable: `--theme-font-${"a".repeat(71)}` }, { extra: true },
+  ]) assert.throws(() => validateThemeTokenDeclarations({ "body-font": { ...font, ...patch } }), /Theme token/);
+});
+
+test("sync accepts mixed color, radius, and font declarations and preserves editor values", async () => {
+  const values = { action: "palette:primary", "button-radius": "pill", "body-font": "font:Editorial Sans", retired: "#123456" };
   const state = website({
     action: normalized.action,
     "button-radius": { label: "Button radius", type: "radius", cssVariable: "--theme-radius-button", default: "8px" },
-  }, { action: "palette:primary", "button-radius": "pill", retired: "#123456" });
+    ...validateThemeTokenDeclarations({ "body-font": { ...font, default: "Georgia, serif" } }),
+  }, values);
   const mixedDeclarations = {
     action: declarations.action,
     "button-radius": { label: " Button radius ", type: "radius", cssVariable: " --theme-radius-button ", default: " 12px " },
+    "body-font": font,
   };
   const mixedNormalized = validateThemeTokenDeclarations(mixedDeclarations);
 
@@ -112,7 +143,7 @@ test("sync accepts mixed color and radius declarations and preserves editor valu
     assert.deepEqual(await syncThemeTokens({ ...config, themeTokens: mixedDeclarations }), { websiteId: "website-1", changed: true });
     const write = calls.find((call) => call.method === "PUT");
     assert.deepEqual(JSON.parse(write.body), { theme_tokens: { tokens: mixedNormalized } });
-    assert.deepEqual(state.theme_tokens.values, { action: "palette:primary", "button-radius": "pill", retired: "#123456" });
+    assert.deepEqual(state.theme_tokens.values, values);
     assert.equal((await syncThemeTokens({ ...config, themeTokens: mixedDeclarations })).changed, false);
     assert.equal(calls.filter((call) => call.method === "PUT").length, 1);
   });
