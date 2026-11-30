@@ -546,7 +546,7 @@ Add `designTokens: { source: "backstage" }` to keep syncing. API credentials and
 Backstage content alone do not opt a site into managed design. Builds remain
 read-only; declaration registration is an explicit CLI action.
 
-Register the color and radius roles a site supports with the deployed website theme-token API:
+Register the roles a site supports with the deployed website theme-token API:
 
 ```ts
 export default defineConfig({
@@ -563,6 +563,12 @@ export default defineConfig({
       type: "radius",
       cssVariable: "--theme-radius-button",
       default: "pill",
+    },
+    "body-font": {
+      label: "Body font",
+      type: "font",
+      cssVariable: "--theme-font-body",
+      default: "system-ui, sans-serif",
     },
   },
 });
@@ -582,13 +588,19 @@ setting it to `{}` explicitly clears declarations while preserving saved values.
 Backstage account token with website write access; read-only build tokens still work
 for reading values.
 
-Color and radius tokens are supported. The API accepts a hex default and editor
+The API accepts a hex default and editor
 overrides of `#RGB`, `#RRGGBB`, or `palette:<palette token or name>` for colors, and
 `pill` or `0px` through `32px` for radii. Radius values are strings, remain canonical
 lowercase on the wire, and renderers map `pill` to `9999px` only when emitting CSS.
+Font declarations use a `--theme-font-*` variable and a plain CSS font-family stack
+as their default. A saved font override is `font:<Branding family name>`, not CSS
+or a stylesheet URL. Register the families and any needed stylesheets in Branding.
+Only sync a font declaration after its Backstage server supports the `font` type.
+
 SDK exports include `ColorThemeToken`, `RadiusThemeToken`, `RadiusThemeTokenValue`,
-`ThemeTokenDeclarations`, `WebsiteThemeTokens`, `ThemeTokensUpdate`, and
-`normalizeThemeRadius`; `Website.theme_tokens` is optional for older-server compatibility.
+`FontThemeToken`, `FontThemeTokenValue`, `ThemeTokenDeclarations`, `WebsiteThemeTokens`,
+`ThemeTokensUpdate`, `normalizeThemeRadius`, and `normalizeThemeFontStack`;
+`Website.theme_tokens` is optional for older-server compatibility.
 Renderers resolve palette overrides from `website.theme.colors.palette`, leave
 local CSS defaults in control when an override is missing or no longer resolves,
 and emit CSS variables during their normal site build. Declaration sync does not modify

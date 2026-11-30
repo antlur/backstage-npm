@@ -38,4 +38,4 @@ export * from "./blocks/manifest.js";
 export * from "./blocks/sync.js";
 export * from "./layouts/manifest.js";
 
-export { normalizeThemeRadius, validateThemeTokenDeclarations } from "./theme-tokens/declarations.js";
+export { normalizeThemeFontStack, normalizeThemeRadius, validateThemeTokenDeclarations } from "./theme-tokens/declarations.js";
