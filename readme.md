@@ -98,6 +98,28 @@ const menu = await client.menus.getMenu("main-menu");
 const customBlocksEnabled = await client.modules.isEnabled("cms.custom_blocks");
 ```
 
+## Website builds
+
+Use `@antlur/backstage/website` in server or build code. Keep credentials out of browser bundles.
+
+```ts
+import { createBackstageClient, readSite, resolveCanonicalPageRoutes } from "@antlur/backstage/website";
+
+const client = createBackstageClient({
+  token: process.env.BACKSTAGE_API_KEY,
+  accountId: process.env.BACKSTAGE_ACCOUNT_ID,
+  baseURL: process.env.BACKSTAGE_API_URL,
+});
+const { pages, routePaths } = await readSite(client);
+const routes = await resolveCanonicalPageRoutes(routePaths, pages, path => client.routes.resolve(path));
+```
+
+`readSite` requires exactly one website because pages are account-wide. It reads Headless pages
+unless you supply another reader, for example `readSite(client, () => client.pages.getPages())`.
+Render `routes.pages` using their resolved paths, not the unfiltered page list. Handle
+`routes.unhandledPaths` separately (for example with module-specific routes) before publishing.
+The helpers do not register blocks, choose layouts or require a specific frontend framework.
+
 ## Project-Owned Block Manifests
 
 The project owns each portable block manifest and its renderer. The SDK validates the manifest format and syncs the project definition to the account editor. The [Astro Starter](https://github.com/antlur/starter-astro) ships its own block catalog and syncs it with `npm run sync:blocks`.

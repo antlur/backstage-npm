@@ -1,7 +1,7 @@
 {
   "name": "@antlur/backstage",
   "author": "Anthony Holmes",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "A simple client for Backstage CMS",
   "license": "MIT",
   "repository": {
@@ -37,6 +37,10 @@
       "types": "./dist/config.d.ts",
       "import": "./dist/config.js"
     },
+    "./website": {
+      "types": "./dist/website.d.ts",
+      "import": "./dist/website.js"
+    },
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
@@ -52,7 +56,7 @@
     "dev": "tsc --watch",
     "cli": "jiti src/cli/cli.ts",
     "postbuild": "chmod +x ./dist/cli/cli.js",
-    "test": "npm run build && tsc --noEmit --strict --skipLibCheck --target ESNext --module ESNext --moduleResolution bundler tests/public-api.type-test.ts && node --test dist/endpoints/alerts.test.js dist/endpoints/forms.test.js dist/endpoints/frontstage.test.js dist/endpoints/navigation.test.js dist/endpoints/pages.test.js dist/endpoints/routes.test.js dist/endpoints/structured-data.test.js dist/endpoints/website.test.js tests/frontstage-client.test.js tests/block-manifests.test.js tests/layout-manifests.test.js tests/package-exports.test.js tests/theme-tokens.test.js"
+    "test": "npm run build && tsc --noEmit --strict --skipLibCheck --target ESNext --module ESNext --moduleResolution bundler tests/public-api.type-test.ts && node --test dist/endpoints/alerts.test.js dist/endpoints/forms.test.js dist/endpoints/frontstage.test.js dist/endpoints/navigation.test.js dist/endpoints/pages.test.js dist/endpoints/routes.test.js dist/endpoints/structured-data.test.js dist/endpoints/website.test.js tests/frontstage-client.test.js tests/block-manifests.test.js tests/layout-manifests.test.js tests/package-exports.test.js tests/website.test.js tests/theme-tokens.test.js"
   },
   "bin": {
     "backstage": "./dist/cli/cli.js"
