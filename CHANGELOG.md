@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 — Unreleased
+
+### Added
+
+- Add `@antlur/backstage/website` for framework-independent website reads, bounded requests and canonical page resolution. Existing SDK imports and API contracts are unchanged.
+
 ## 2.1.1 — Unreleased
 
 ### Fixed

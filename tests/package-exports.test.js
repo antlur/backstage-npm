@@ -19,6 +19,7 @@ test("public package type declarations match the TypeScript build output", () =>
     "./types": { types: "./dist/types/index.d.ts", import: "./dist/types/index.js" },
     "./studio": { types: "./dist/studio/index.d.ts", import: "./dist/studio/index.js" },
     "./config": { types: "./dist/config.d.ts", import: "./dist/config.js" },
+    "./website": { types: "./dist/website.d.ts", import: "./dist/website.js" },
   })) {
     const actual = packageJson.exports[subpath];
     assert.deepEqual(actual, expected, `Unexpected export targets for ${subpath}`);

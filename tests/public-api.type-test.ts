@@ -1,6 +1,7 @@
 import { BackstageClient, defineConfig } from "@antlur/backstage";
 import { resolveDesignTokenSource, type DesignTokenSource, type DesignTokensConfig } from "@antlur/backstage";
 import { PageService } from "@antlur/backstage/endpoints/pages";
+import { createBackstageClient, readSite, resolveCanonicalPageRoutes } from "@antlur/backstage/website";
 import type { BackstageUserConfig } from "@antlur/backstage/config";
 import type { AccountBlock, HeadlessPageBlock, LayoutConfigDefinition, PageBlocksWriteInput, StructuredDataDocument } from "@antlur/backstage";
 import type { ResolvedRoute } from "@antlur/backstage/types";
@@ -12,6 +13,13 @@ const config: BackstageUserConfig = defineConfig({
   blockManifestDirectory: "src/blocks",
 });
 const client = new BackstageClient(config);
+const siteClient: BackstageClient = createBackstageClient(config);
+void readSite(siteClient).then(async ({ pages, routePaths }) => {
+  const result = await resolveCanonicalPageRoutes(routePaths, pages, path => siteClient.routes.resolve(path));
+  const blocks: HeadlessPageBlock[] = result.pages[0].blocks;
+  return blocks;
+});
+void readSite(siteClient, async () => [{ custom: true }]).then(({ pages }) => pages[0].custom);
 const pages = new PageService(client);
 type AccountBlockId = AccountBlock["id"];
 type ResolvedRoutePath = ResolvedRoute["meta"]["path"];
